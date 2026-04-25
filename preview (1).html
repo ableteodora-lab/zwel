@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>アカウント未開通 & チャット</title>
+<style>
+body {
+  margin: 0;
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  background-color: #e5ddd5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+}
+
+/* 顶部未开通提示 */
+.container {
+  background-color: #fff;
+  border-radius: 0 0 15px 15px;
+  max-width: 500px;
+  width: 100%;
+  padding: 20px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  text-align: center;
+}
+
+.container h1 {
+  font-size: 1.3rem;
+  color: #333;
+  margin-bottom: 10px;
+}
+
+.container p {
+  font-size: 0.95rem;
+  color: #555;
+  line-height: 1.5;
+  margin-bottom: 10px;
+}
+
+.button {
+  display: inline-block;
+  padding: 10px 20px;
+  font-size: 0.95rem;
+  color: #fff;
+  background-color: #007bff;
+  border-radius: 5px;
+  text-decoration: none;
+  margin-top: 5px;
+  cursor: pointer;
+}
+
+.button:hover {
+  background-color: #0056b3;
+}
+
+/* 弹窗聊天窗口 */
+.chat-popup {
+  display: none;
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 320px;
+  max-height: 400px;
+  background-color: #f0f0f0;
+  border-radius: 15px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 1000;
+}
+
+.chat-header {
+  background-color: #007bff;
+  color: white;
+  padding: 10px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.chat-messages {
+  flex: 1;
+  padding: 10px;
+  overflow-y: auto;
+}
+
+.chat-message {
+  display: flex;
+  margin-bottom: 10px;
+}
+
+.chat-message.customer {
+  justify-content: flex-start;
+}
+
+.chat-message.staff {
+  justify-content: flex-end;
+}
+
+.chat-bubble {
+  max-width: 70%;
+  padding: 10px 15px;
+  border-radius: 15px;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.chat-bubble.customer {
+  background-color: #fff;
+  color: #333;
+  border-top-left-radius: 0;
+}
+
+.chat-bubble.staff {
+  background-color: #007bff;
+  color: #fff;
+  border-top-right-radius: 0;
+}
+
+.avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  margin: 0 5px;
+  object-fit: cover;
+}
+
+/* 输入框 */
+.input-area {
+  display: flex;
+  border-top: 1px solid #ccc;
+}
+
+.input-area input {
+  flex: 1;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 0;
+  font-size: 0.95rem;
+  outline: none;
+}
+
+.input-area button {
+  padding: 8px 12px;
+  border: none;
+  background-color: #007bff;
+  color: white;
+  cursor: pointer;
+}
+
+.input-area button:hover {
+  background-color: #0056b3;
+}
+</style>
+</head>
+<body>
+
+<!-- 顶部未开通提示 -->
+<div class="container">
+  <h1>アカウント未開通のお知らせ</h1>
+  <p>
+    申し訳ございませんが、お客様のアカウントは現在未開通の状態となっております。<br>
+    ご希望の場合はスタッフまでご連絡ください。
+  </p>
+  <div class="button" onclick="openChat()">スタッフに連絡する</div>
+</div>
+
+<!-- 弹窗聊天窗口 -->
+<div class="chat-popup" id="chatPopup">
+  <div class="chat-header">スタッフとチャット</div>
+  <div class="chat-messages" id="chatMessages"></div>
+  <div class="input-area">
+    <input type="text" id="messageInput" placeholder="メッセージを入力...">
+    <button onclick="sendMessage()">送信</button>
+  </div>
+</div>
+
+<script>
+function openChat() {
+  const chat = document.getElementById('chatPopup');
+  chat.style.display = 'flex';
+
+  const chatMessages = document.getElementById('chatMessages');
+  chatMessages.innerHTML = ''; // 清空之前内容
+
+  // 添加客服第一条消息
+  const staffMsg = document.createElement('div');
+  staffMsg.className = 'chat-message staff';
+
+  const avatar = document.createElement('img');
+  avatar.src = 'https://i.pravatar.cc/32?img=5';
+  avatar.className = 'avatar';
+  avatar.alt = 'スタッフ';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'chat-bubble staff';
+  bubble.innerHTML = 'はじめまして。どうぞよろしくお願いいたします。<br>ご不明な点やお手伝いできることがございましたら、何なりとお申し付けくださいませ。';
+
+  staffMsg.appendChild(bubble);
+  staffMsg.appendChild(avatar);
+
+  chatMessages.appendChild(staffMsg);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function sendMessage() {
+  const input = document.getElementById('messageInput');
+  const text = input.value.trim();
+  if(text === '') return;
+
+  const chatMessages = document.getElementById('chatMessages');
+
+  // 用户消息
+  const msgDiv = document.createElement('div');
+  msgDiv.className = 'chat-message customer';
+
+  const avatar = document.createElement('img');
+  avatar.src = 'https://i.pravatar.cc/32?img=6';
+  avatar.className = 'avatar';
+  avatar.alt = 'お客様';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'chat-bubble customer';
+  bubble.textContent = text;
+
+  msgDiv.appendChild(avatar);
+  msgDiv.appendChild(bubble);
+
+  chatMessages.appendChild(msgDiv);
+
+  // 滚动到底部
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+
+  // 清空输入框
+  input.value = '';
+
+  // 模拟客服自动回复
+  setTimeout(() => {
+    const staffMsg = document.createElement('div');
+    staffMsg.className = 'chat-message staff';
+
+    const avatar = document.createElement('img');
+    avatar.src = 'https://i.pravatar.cc/32?img=5';
+    avatar.className = 'avatar';
+    avatar.alt = 'スタッフ';
+
+    const bubble = document.createElement('div');
+    bubble.className = 'chat-bubble staff';
+    bubble.textContent = 'ご連絡ありがとうございます。LINEで追加いただけます：LINE ID bffc0598';
+
+    staffMsg.appendChild(bubble);
+    staffMsg.appendChild(avatar);
+
+    chatMessages.appendChild(staffMsg);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }, 1000);
+}
+</script>
+
+</body>
+</html>
